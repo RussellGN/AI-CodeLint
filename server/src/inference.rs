@@ -1,13 +1,35 @@
 use async_openai::error::OpenAIError;
 use async_openai::types::chat::{
    ChatCompletionRequestMessage, ChatCompletionRequestSystemMessageArgs, ChatCompletionRequestUserMessageArgs,
-   CreateChatCompletionRequestArgs, ResponseFormat, Verbosity,
+   CompletionUsage, CreateChatCompletionRequestArgs, CreateChatCompletionResponse, ResponseFormat, Verbosity,
 };
 use async_openai::{config::OpenAIConfig, Client};
-use log::{debug, error};
+use log::debug;
+use serde::Deserialize;
 use serde_json::Value;
 
 use crate::{get_api_key, warn_if_free_model, OPENROUTER_BASE_URL};
+
+#[derive(Debug, Deserialize)]
+pub struct InferenceResponse {
+   pub message: String,
+   pub usage: Option<CompletionUsage>,
+}
+
+impl From<CreateChatCompletionResponse> for InferenceResponse {
+   fn from(value: CreateChatCompletionResponse) -> Self {
+      let message = value
+         .choices
+         .first()
+         .map(|c| c.message.content.clone())
+         .unwrap_or_default()
+         .unwrap_or_default();
+      Self {
+         message,
+         usage: value.usage,
+      }
+   }
+}
 
 pub async fn invoke_model(
    prompt: &str,
@@ -52,28 +74,41 @@ pub async fn invoke_model(
       .map_err(|e| format!("failed to build inference request: {e}"))?;
 
    debug!("sending inference request to {model}");
-   let res = client.chat().create(req).await.map_err(|e| {
-      error!("inference request failed: {e}");
-      let err_message = match e {
-         OpenAIError::ApiError(e) => format!("{model} rejected the request: {}", e.message),
-         OpenAIError::FileSaveError(e) => format!("Failed to save a file needed for the request: {e}"),
-         OpenAIError::FileReadError(e) => format!("Failed to read a file needed for the request: {e}"),
-         OpenAIError::Reqwest(_) => format!("Could not reach {model} - check your internet connection and try again"),
-         OpenAIError::StreamError(_) => format!("The connection to {model} was interrupted mid-response. Try again."),
-         OpenAIError::InvalidArgument(e) => {
-            format!("An invalid argument was passed to {model}. This is likely a bug - please report it. ({e})",)
+
+   let res: InferenceResponse = match client.chat().create(req).await {
+      Ok(res) => Ok(res.into()),
+      Err(OpenAIError::JSONDeserialize(e, raw)) => {
+         let raw_json = serde_json::from_str::<Value>(&raw).unwrap_or_default();
+         // try to pull a human-readable error message out of the raw json body
+         if let Some(err_msg) = raw_json["error"]["message"]
+            .as_str()
+            .map(|hint| format!("OpenRouter returned an error: {hint}"))
+         {
+            Err(err_msg)
+         } else {
+            // try to deserialize InferenceResponse fields directly
+            let usage = serde_json::from_value::<CompletionUsage>(raw_json["usage"].clone()).ok();
+            let message = raw_json["choices"][0]["message"]["content"]
+               .as_str()
+               .ok_or(e.to_string())?
+               .to_owned();
+            let data = InferenceResponse { usage, message };
+            Ok(data)
          }
-         OpenAIError::JSONDeserialize(_, raw) => {
-            // try to pull a human-readable message out of the raw error body
-            let hint = serde_json::from_str::<Value>(&raw)
-               .ok()
-               .and_then(|v| v["error"]["message"].as_str().map(str::to_owned))
-               .unwrap_or(raw);
-            format!("OpenRouter returned an error: {hint}")
-         }
-      };
-      err_message
-   })?;
+      }
+      Err(OpenAIError::ApiError(e)) => Err(format!("{model} rejected the request: {}", e.message)),
+      Err(OpenAIError::FileSaveError(e)) => Err(format!("Failed to save a file needed for the request: {e}")),
+      Err(OpenAIError::FileReadError(e)) => Err(format!("Failed to read a file needed for the request: {e}")),
+      Err(OpenAIError::Reqwest(_)) => Err(format!(
+         "Could not reach {model} - check your internet connection and try again"
+      )),
+      Err(OpenAIError::StreamError(_)) => Err(format!(
+         "The connection to {model} was interrupted mid-response. Try again."
+      )),
+      Err(OpenAIError::InvalidArgument(e)) => Err(format!(
+         "An invalid argument was passed to {model}. This is likely a bug - please report it. ({e})",
+      )),
+   }?;
 
    if let Some(usage) = &res.usage {
       debug!(
@@ -82,9 +117,7 @@ pub async fn invoke_model(
       );
    }
 
-   let choice = res.choices.first().ok_or_else(|| "inference results are empty!")?;
-
-   choice.message.content.clone().ok_or(String::from("no response text"))
+   Ok(res.message)
 }
 
 trait TokenCount {
