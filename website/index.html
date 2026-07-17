@@ -30,18 +30,12 @@
          <header class="text-center">
             <h1 class="font-mono text-2xl font-extrabold">AI CodeLint</h1>
             <p class="mt-2 text-base text-zinc-400 leading-relaxed">
-               Use LLMs to lint code.<br />
-               Catch logic bugs that survive compilation and traditional linting.
+               <span class="text-white"> Use LLMs to lint code </span>
+               <br />
+               AI-CodeLint catches logic bugs that escape <br />
+               compilation, testing & traditional linting.
             </p>
          </header>
-
-         <div class="flex items-start gap-3 border border-zinc-700 bg-zinc-900 px-4 py-3">
-            <span class="mt-1.5 size-2 shrink-0 rounded-full bg-amber-400"></span>
-            <p class="text-sm text-zinc-400 leading-relaxed">
-               <strong class="text-zinc-200 font-semibold">Heavy development note:</strong>
-               This site and the project overall are incomplete. Expect rough edges.
-            </p>
-         </div>
 
          <section>
             <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">Usage</p>
@@ -49,7 +43,7 @@
                <li class="flex gap-4">
                   <span class="font-mono text-xs text-zinc-400 border border-zinc-600 size-6 shrink-0 flex items-center justify-center mt-0.5">1</span>
                   <div class="flex flex-col gap-2">
-                     <p class="text-sm text-zinc-400">Install the binary using the scripts below.</p>
+                     <p class="text-sm text-zinc-400">Install the binary using one of the scripts below.</p>
                      <div class="flex flex-col gap-2">
                         <div class="border border-zinc-800 bg-zinc-900/50 p-3">
                            <div class="mb-2 flex items-center justify-between gap-4">
@@ -87,14 +81,15 @@
                <li class="flex gap-4">
                   <span class="font-mono text-xs text-zinc-400 border border-zinc-600 size-6 shrink-0 flex items-center justify-center mt-0.5">2</span>
                   <p class="text-sm text-zinc-400 leading-relaxed">
-                     Get an API key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">OpenRouter</a>.
+                     Get an API key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">OpenRouter.ai</a> <br />
+                     <b> AI-CodeLint uses OpenRouter to easily switch between different LLMs. </b>
                   </p>
                </li>
 
                <li class="flex gap-4">
                   <span class="font-mono text-xs text-zinc-400 border border-zinc-600 size-6 shrink-0 flex items-center justify-center mt-0.5">3</span>
                   <div class="flex flex-col gap-2">
-                     <p class="text-sm text-zinc-400">Run and complete the configuration wizard.</p>
+                     <p class="text-sm text-zinc-400">Run and complete the configuration wizard, making sure to read all output carefully.</p>
                      <code class="block text-sm text-cyan-300 bg-zinc-900 border border-zinc-800 px-3 py-1.5">ai-codelint --configure</code>
                   </div>
                </li>
@@ -102,7 +97,7 @@
                <li class="flex gap-4">
                   <span class="font-mono text-xs text-zinc-400 border border-zinc-600 size-6 shrink-0 flex items-center justify-center mt-0.5">4</span>
                   <div class="flex flex-col gap-2">
-                     <p class="text-sm text-zinc-400">Lint a file from the command line.</p>
+                     <p class="text-sm text-zinc-400">Lint a file from the command line to test everything works.</p>
                      <code class="block break-all text-sm text-cyan-300 bg-zinc-900 border border-zinc-800 px-3 py-1.5">ai-codelint --mode cli --path &lt;path/to/file&gt;</code>
                   </div>
                </li>
@@ -110,10 +105,12 @@
                <li class="flex gap-4">
                   <span class="font-mono text-xs text-zinc-400 border border-zinc-600 size-6 shrink-0 flex items-center justify-center mt-0.5">5</span>
                   <div class="flex flex-col gap-2 w-full">
-                     <p class="text-sm text-zinc-400">Install the VS Code extension and open any code file in a new editor window.</p>
+                     <p class="text-sm text-zinc-400">
+                        Use AI-CodeLint how it was meant to be used by installing the VS Code extension. It will automatically surface bugs identified in any code file by the already installed
+                        AI-CodeLint binary.
+                     </p>
                      <div class="border border-cyan-900 bg-cyan-950/20 p-4">
-                        <p class="text-xs uppercase tracking-wider text-cyan-300">Status: Live</p>
-                        <p class="mt-1.5 text-sm text-cyan-100">Open the extensions tab in VS Code and search <b class="text-cyan-300">ai-codelint</b>.</p>
+                        <p class="mt-1.5 text-sm text-cyan-100">Open the extensions tab in VS Code and search <b class="text-cyan-300">ai-codelint</b>, or click on the link below:</p>
                         <a
                            class="mt-3 inline-flex items-center border border-cyan-700 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-cyan-200 hover:bg-cyan-900/40 transition-colors"
                            target="_blank"
@@ -122,7 +119,7 @@
                         >
                            Install From VS Code Marketplace
                         </a>
-                        <p class="mt-2 text-sm text-zinc-400">Other IDE extensions are incoming.</p>
+                        <p class="mt-2 text-sm text-zinc-400">Extensions for other IDEs are incoming.</p>
                      </div>
                   </div>
                </li>
