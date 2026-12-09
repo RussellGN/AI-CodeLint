@@ -105,7 +105,7 @@ fn try_to_extract_json(text: &str) -> Result<Cow<str>, &str> {
             &text[open_curly_index..close_curly_index + 1]
          )))
       } else {
-         Err("could not find valid json")
+         Err("The model returned a response in an unexpected format. Please try again or select a different model.")
       }
    }
 }
