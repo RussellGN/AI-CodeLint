@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-09
+
+### Changed
+
+- Updated model guidance to reflect the recommended OpenRouter routing alias.
+
+### Fixed
+
+- Replaced the generic invalid-response error with actionable guidance when a model response is not in the expected format.
+
 ## [0.0.13] - 2026-12-09
 
 ### Changed
