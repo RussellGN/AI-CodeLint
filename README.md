@@ -58,8 +58,8 @@ AI CodeLint intentionally uses [OpenRouter](https://openrouter.ai/) so inference
 Model quality note:
 
 - Best results so far come from frontier models.
-- Lesser models can produce highly variable lint quality and consistency.
-- Recommended model: `anthropic/claude-sonnet-4.6`
+- Less intelligent models can produce highly variable lint quality and consistency or completely fail.
+- Recommended model: `~anthropic/claude-sonnet-latest`
 
 ## Examples
 
